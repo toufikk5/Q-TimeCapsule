@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q-TimeCapsule · Time changes. Trust shouldn't.</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <a class="brand" href="/">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 8.5V12l2.2 1.6"/></svg></span>
+      Q-TimeCapsule
+    </a>
+    <div class="links">
+      <a href="#personal">Personal</a>
+      <a href="#institutions">Institutions</a>
+      <a href="#verifiers">Verifiers</a>
+      <a href="#about">About us</a>
+    </div>
+    <a class="btn btn-primary btn-sm" href="/vault">Log in</a>
+  </nav>
+
+  <main class="hero">
+    <section class="hero-left">
+      <h1>Time changes.<br><span class="accent">Trust shouldn't.</span></h1>
+      <p class="lead">Keep your important documents, and the proof that they are authentic, even as cryptography evolves.</p>
+      <ul class="features">
+        <li><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Encrypted with post-quantum keys</li>
+        <li><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Any change is detected</li>
+        <li><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path d="M9 13.5L8 21l4-2 4 2-1-7.5"/></svg>Institution signatures verified</li>
+      </ul>
+      <div class="cta">
+        <a class="btn btn-primary" href="/vault">Create your vault</a>
+        <a class="link-underline" href="#how">Instructions</a>
+      </div>
+    </section>
+
+    <section class="hero-right">
+      <h2>Verify a document</h2>
+      <p class="sub">Check a diploma, contract or certificate against its capsule. The file is fingerprinted in your browser and never uploaded.</p>
+
+      <div id="dropzone" class="dropzone">
+        <div id="drop-idle">
+          <svg class="upload-icon" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v4h16v-4"/></svg>
+          <p class="drop-title">Drop a file here</p>
+          <button type="button" class="btn btn-primary btn-sm" id="choose-doc">Choose a file</button>
+        </div>
+        <div id="drop-result" hidden></div>
+        <input type="file" id="doc-input" hidden>
+        <input type="file" id="capsule-input" accept=".qtc,application/json" hidden>
+      </div>
+    </section>
+  </main>
+
+  <div class="chips">
+    <span>ML-KEM-768</span><span>AES-256-GCM</span><span>ML-DSA</span><span>SHA-512</span><span>Trusted timestamps</span>
+  </div>
+
+  <section class="info" id="how">
+    <h2>How a capsule protects a document</h2>
+    <div class="grid3">
+      <article>
+        <h3>1 · Nobody can read it</h3>
+        <p>ML-KEM-768 (FIPS 203) establishes a fresh shared secret for each file. HKDF-SHA-256 derives a 256-bit key and AES-256-GCM encrypts and authenticates the document.</p>
+      </article>
+      <article>
+        <h3>2 · Nobody can change it unnoticed</h3>
+        <p>A SHA-512 fingerprint is recorded. Changing a single character, like a salary from 90,000 to 60,000 DA, produces a completely different fingerprint.</p>
+      </article>
+      <article>
+        <h3>3 · We know who certified it</h3>
+        <p>The evidence is signed with ML-DSA, a post-quantum signature. Anyone with the issuer's trusted public key can check it.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="info" id="personal">
+    <h2>One application, three kinds of users</h2>
+    <div class="grid3">
+      <article class="role teal">
+        <h3>Personal accounts</h3>
+        <p>Preserve important documents, receive certified capsules from institutions, export evidence and verify documents.</p>
+      </article>
+      <article class="role blue" id="institutions">
+        <h3>Institutional accounts</h3>
+        <p>Universities, banks, notaries and employers certify official documents and maintain their authenticity evidence.</p>
+      </article>
+      <article class="role violet" id="verifiers">
+        <h3>Verifiers</h3>
+        <p>Recruiters, auditors and legal professionals verify a document and its evidence, without contacting the issuer again.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="info" id="about">
+    <h2>About</h2>
+    <p>Google Drive helps you keep your documents. Q-TimeCapsule aims to help you keep the proof that your documents are authentic. Before an algorithm becomes unreliable, a capsule's evidence can be renewed with newer protection, while the document itself never changes.</p>
+    <p class="muted">Prototype: keys are held by a local demo key manager, timestamps come from the server clock, and the demo institutions are not real.</p>
+  </section>
+
+  <script src="/static/common.js"></script>
+  <script src="/static/verify.js"></script>
+</body>
+</html>

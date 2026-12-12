@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Personal Vault · Q-TimeCapsule</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <nav class="topbar">
+    <a class="brand" href="/">
+      <span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 8.5V12l2.2 1.6"/></svg></span>
+      Q-TimeCapsule
+    </a>
+    <div class="links">
+      <a href="/vault" class="active">My vault</a>
+      <a href="/">Verify a document</a>
+      <a href="/#how">Instructions</a>
+    </div>
+    <span class="pill-muted">Demo user</span>
+  </nav>
+
+  <main class="panel">
+    <header class="panel-head">
+      <div>
+        <h1>My Personal Vault</h1>
+        <p class="sub">Your documents, and the proof that they are authentic.</p>
+      </div>
+      <button class="btn btn-primary" id="open-create">+ Create a new capsule</button>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><span>My capsules</span><strong id="stat-total">0</strong></div>
+      <div class="stat"><span>Verified issuers</span><strong id="stat-issuers" class="teal-text">0</strong></div>
+      <div class="stat"><span>Needs review</span><strong id="stat-review" class="amber-text">0</strong></div>
+    </div>
+
+    <form id="create-form" class="create" hidden>
+      <label>Document
+        <input type="file" name="file" required>
+      </label>
+      <label>Issued by
+        <select name="issuer" id="issuer-select"></select>
+      </label>
+      <p class="hint">Self-uploaded documents prove preservation and date, but not origin. The demo institutions stand in for a real university, employer or notary signing with ML-DSA.</p>
+      <div class="row">
+        <button type="submit" class="btn btn-teal">Seal capsule</button>
+        <button type="button" class="btn btn-ghost" id="cancel-create">Cancel</button>
+      </div>
+      <p id="create-status" class="status" hidden></p>
+    </form>
+
+    <ul id="capsule-list" class="capsules"></ul>
+    <p id="empty" class="empty" hidden>No capsules yet. Create your first one to protect a document.</p>
+  </main>
+
+  <script src="/static/common.js"></script>
+  <script src="/static/vault.js"></script>
+</body>
+</html>
