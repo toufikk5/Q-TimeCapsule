@@ -15,7 +15,7 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import crypto
+from . import crypto, db
 
 STORAGE = Path(__file__).resolve().parent.parent / "storage"
 CAPSULES = STORAGE / "capsules"
@@ -53,7 +53,7 @@ def status_of(evidence: dict) -> str:
     return "verified" if evidence["issuer"]["type"] == "institution" else "review"
 
 
-def _summary(capsule: dict) -> dict:
+def _summary(capsule: dict, owner_id: int | None = None) -> dict:
     ev = capsule["evidence"]
     return {
         "id": ev["capsule_id"],
@@ -64,12 +64,18 @@ def _summary(capsule: dict) -> dict:
         "issuer_type": ev["issuer"]["type"],
         "created_at": ev["created_at"],
         "status": status_of(ev),
+        "owner_id": owner_id,
     }
 
 
 # ---- public API ----
 
-def create_capsule(data: bytes, filename: str, issuer_id: str) -> dict:
+def create_capsule(
+    data: bytes,
+    filename: str,
+    issuer_id: str,
+    owner_id: int | None = None,
+) -> dict:
     if issuer_id not in ISSUERS:
         raise ValueError("Unknown issuer.")
     capsule_id = uuid.uuid4().hex
@@ -103,12 +109,32 @@ def create_capsule(data: bytes, filename: str, issuer_id: str) -> dict:
 
     (DOC_KEYS / f"{capsule_id}.key").write_bytes(kem_sk)
     (CAPSULES / f"{capsule_id}.qtc").write_text(json.dumps(capsule, indent=1))
-    return _summary(capsule)
+    db.set_capsule_owner(capsule_id, owner_id, evidence["created_at"])
+    return _summary(capsule, owner_id=owner_id)
 
 
-def list_capsules() -> list[dict]:
-    items = [_summary(json.loads(p.read_text())) for p in CAPSULES.glob("*.qtc")]
+def list_capsules(owner_id: int | None = None, include_all: bool = False) -> list[dict]:
+    owners = db.list_capsule_owners()
+    items = []
+    for p in CAPSULES.glob("*.qtc"):
+        capsule = json.loads(p.read_text())
+        cid = capsule["evidence"]["capsule_id"]
+        cid_owner = owners.get(cid)
+        if include_all or cid_owner == owner_id:
+            items.append(_summary(capsule, owner_id=cid_owner))
     return sorted(items, key=lambda c: c["created_at"], reverse=True)
+
+
+def get_capsule_summary(capsule_id: str) -> dict:
+    capsule = json.loads(capsule_path(capsule_id).read_text())
+    return _summary(capsule, owner_id=db.get_capsule_owner(capsule_id))
+
+
+def can_access_capsule(capsule_id: str, user_id: int | None) -> bool:
+    owner_id = db.get_capsule_owner(capsule_id)
+    if owner_id is None:
+        return True
+    return user_id is not None and owner_id == user_id
 
 
 def capsule_path(capsule_id: str) -> Path:

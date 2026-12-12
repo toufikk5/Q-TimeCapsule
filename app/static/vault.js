@@ -19,8 +19,23 @@ async function loadIssuers() {
     el("option", { value: i.id }, i.type === "self" ? "Myself (self-uploaded)" : `${i.name} (demo institution)`)));
 }
 
+function downloadAction(url, fallbackName) {
+  return async (e) => {
+    e.preventDefault();
+    try {
+      await downloadAuthenticated(url, fallbackName);
+    } catch (err) {
+      statusLine.hidden = false;
+      statusLine.className = "status error";
+      statusLine.textContent = "✗ " + err.message;
+    }
+  };
+}
+
 async function loadCapsules() {
-  const capsules = await (await fetch("/api/capsules")).json();
+  const endpoint = getToken() ? "/api/my-capsules" : "/api/capsules";
+  const res = await authFetch(endpoint);
+  const capsules = res.ok ? await res.json() : [];
 
   document.getElementById("stat-total").textContent = capsules.length;
   document.getElementById("stat-issuers").textContent =
@@ -37,8 +52,16 @@ async function loadCapsules() {
           ` · ${formatSize(c.size)} · ${formatDate(c.created_at)}`),
         el("code", { class: "meta", title: c.sha512 }, "SHA-512 " + shortHash(c.sha512))),
       el("div", { class: "capsule-actions" },
-        el("a", { class: "btn btn-ghost btn-sm", href: `/api/capsules/${c.id}/document` }, "Open"),
-        el("a", { class: "btn btn-ghost btn-sm", href: `/api/capsules/${c.id}/export` }, "Export capsule"),
+        el("a", {
+          class: "btn btn-ghost btn-sm",
+          href: `/api/capsules/${c.id}/document`,
+          onclick: downloadAction(`/api/capsules/${c.id}/document`, c.filename),
+        }, "Open"),
+        el("a", {
+          class: "btn btn-ghost btn-sm",
+          href: `/api/capsules/${c.id}/export`,
+          onclick: downloadAction(`/api/capsules/${c.id}/export`, `${c.filename}.qtc`),
+        }, "Export capsule"),
         el("span", { class: `badge ${c.status}` }, c.status === "verified" ? "Verified" : "Review")),
     )));
 }
@@ -51,7 +74,7 @@ form.addEventListener("submit", async (e) => {
   statusLine.className = "status";
   statusLine.textContent = "Fingerprinting, signing and encrypting…";
   try {
-    const res = await fetch("/api/capsules", { method: "POST", body: new FormData(form) });
+    const res = await authFetch("/api/capsules", { method: "POST", body: new FormData(form) });
     if (!res.ok) throw new Error(await apiError(res));
     const c = await res.json();
     statusLine.textContent = `✓ ${c.filename} sealed in a new capsule.`;
@@ -65,5 +88,7 @@ form.addEventListener("submit", async (e) => {
   }
 });
 
-loadIssuers();
-loadCapsules();
+(async () => {
+  await initAuthBar(() => loadCapsules());
+  await Promise.all([loadIssuers(), loadCapsules()]);
+})();

@@ -117,3 +117,5 @@ function renderReport(r) {
     againButton(),
   );
 }
+
+initAuthBar();

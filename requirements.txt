@@ -4,3 +4,6 @@ python-multipart
 kyber-py
 cryptography
 dilithium-py
+PyJWT
+bcrypt
+email-validator
